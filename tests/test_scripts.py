@@ -81,10 +81,13 @@ class Promises(unittest.TestCase):
 
     def test_readme_lists_every_skill(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        gallery = (ROOT / "examples/README.md").read_text(encoding="utf-8")
         for d in SKILLS.iterdir():
             if d.is_dir():
                 self.assertIn("skills/%s" % d.name, readme)
-                self.assertTrue((ROOT / "assets/badges" / (d.name + ".svg")).is_file(), d.name)
+                self.assertIn("../skills/%s)" % d.name, gallery)
+                for folder in ("badges", "demos"):
+                    self.assertTrue((ROOT / "assets" / folder / (d.name + ".svg")).is_file(), d.name)
 
 
 class SkillForge(Case):
@@ -181,6 +184,8 @@ class TestTheDiff(Case):
         self.git("checkout", "-q", "-b", "feature")
         self.write("src/pay.py", "a = 1\nb = 2\nc = 3\nd = 4\n")
         self.write("src/new.py", "z = 1\n")
+        self.write("tests/test_pay.py", "pass\n")
+        self.write("NOTES.md", "text\n")
         self.commit("change")
 
     def check(self, report):
@@ -242,6 +247,19 @@ class ReleaseNotes(Case):
         out = self.run_script(self.S)
         self.assertIn("suggested version: v2.0.0", out)
         self.assertIn("migration: use JSON instead", out)
+
+
+class DemoRepo(Case):
+    """The gallery in examples/ depends on these findings."""
+
+    def test_skills_find_the_planted_problems(self):
+        subprocess.run(["sh", str(ROOT / "examples/make_demo_repo.sh"), str(self.dir / "shop")], env=ENV, check=True, stdout=subprocess.DEVNULL)
+        self.dir = self.dir / "shop"
+        self.assertIn("AWS access key", self.run_script(SafeToPublish.S, ".", "--history", code=1))
+        self.assertIn("suggested version: v2.0.0", self.run_script(ReleaseNotes.S, "--to", "main"))
+        self.assertIn("src/checkout.js", self.run_script(AgentsMd.S, ".", code=1))
+        self.assertIn("src/money.js", self.run_script("codebase-map/scripts/map_repo.py", "."))
+        self.assertIn("superseded by 0003", self.run_script("decision-record/scripts/adr.py", "list"))
 
 
 class DecisionRecord(Case):
@@ -325,10 +343,11 @@ class ReadmeVisuals(Case):
 
     def test_checker_catches_what_github_blocks(self):
         self.write("b.svg", '<svg xmlns="http://www.w3.org/2000/svg"><script/><foreignObject/><image href="https://x.test/a.png"/></svg>')
-        self.write("README.md", "![](missing.png)\n")
+        self.write("README.md", '![](missing.png)\n<img src="b.svg" alt="">\n')
         out = self.run_script("readme-visuals/scripts/svg_check.py", ".", code=1)
         for part in ("<script>", "<foreignObject>", "external file", "no viewBox", "image not found: missing.png", "without alt text"):
             self.assertIn(part, out)
+        self.assertNotIn("alt text: b.svg", out)
 
 
 if __name__ == "__main__":

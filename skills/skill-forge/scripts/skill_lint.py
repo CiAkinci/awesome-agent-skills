@@ -108,7 +108,7 @@ def lint(skill_dir):
             continue  # web links, anchors, and placeholders such as [Title](URL)
         if not (skill_dir / target.split("#")[0]).exists():
             errors.append("broken link: %s" % target)
-    for ref in sorted(set(SCRIPT_REF.findall(body))):
+    for ref in sorted(set(SCRIPT_REF.findall(body)) - set(LINK.findall(no_code))):
         if not (skill_dir / ref).exists():
             errors.append("referenced file does not exist: %s" % ref)
 

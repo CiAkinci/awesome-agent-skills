@@ -19,6 +19,7 @@ Script paths below are relative to this skill's folder.
    | Python | `coverage run -m pytest && coverage json` | `coverage.json` |
    | Jest | `npx jest --coverage --coverageReporters=lcov` | `coverage/lcov.info` |
    | Vitest | `npx vitest run --coverage --coverage.reporter=lcov` | `coverage/lcov.info` |
+   | Node's own runner | `node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info` | `lcov.info` |
    | Go | `go test ./... -coverprofile=cover.out` | `cover.out` |
    | Rust | `cargo llvm-cov --lcov --output-path lcov.info` | `lcov.info` |
 
@@ -45,6 +46,6 @@ Script paths below are relative to this skill's folder.
 ## Watch out for
 
 - **Executed is not tested.** A line can run under a test that asserts nothing about it. Read the assertions for the important lines, even the covered ones.
-- **Files missing from the report** are listed separately. Often no test imports them at all, which is the biggest gap.
+- **Files that no test loads** are listed separately. That is often the biggest gap.
 - **Do not mock the thing under test.** If a test needs four mocks, test one level higher or tell the user the code is hard to test and why.
 - **Do not lower a threshold or add an ignore comment** to turn CI green without asking.

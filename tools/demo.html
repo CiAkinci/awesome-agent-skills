@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Demo film, 1280 x 720</title>
+<!-- Every number and code line comes from one real Claude Code session on examples/flaky_test.py.
+     window.render(t) draws the frame at t seconds. Capture: node tools/render_demo.mjs -->
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { width: 1280px; height: 720px; overflow: hidden; background: #204b38; color: #f6edd6; font-family: Rockwell, serif }
+  #cloth { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px), #204b38 }
+  #sash { position: absolute; width: 330px; height: 1100px; left: 960px; top: -190px; transform: rotate(16deg); background: repeating-linear-gradient(0deg, rgba(255,255,255,.09) 0 2px, transparent 2px 5px), #cbb482; box-shadow: 0 0 0 3px #a8925f, 0 0 40px rgba(0,0,0,.4) }
+  #sash::before, #sash::after { content: ""; position: absolute; top: 0; bottom: 0; border-left: 3px dashed #8c774a } #sash::before { left: 13px } #sash::after { right: 13px }
+  .abs { position: absolute } .code { font-family: Menlo, monospace }
+  #ask { left: 64px; top: 56px; width: 800px; background: #f6edd6; color: #20302a; border-radius: 18px 18px 18px 4px; padding: 24px 30px; font-size: 31px; line-height: 1.32; min-height: 130px }
+  #badge { width: 250px; height: 250px; left: 984px; top: 226px }
+  #ring { left: 964px; top: 206px; width: 290px; height: 290px }
+  #who { left: 64px; top: 214px; font-size: 25px; color: #e6dfc4 } #who b { color: #ffd36b }
+  .panel { left: 64px; top: 268px; width: 800px; height: 350px; background: #13291f; border-radius: 12px; padding: 26px 30px }
+  .cmd { font: 600 19px Menlo, monospace; color: #f6edd6; white-space: pre } .cmd i { color: #ffd36b; font-style: normal }
+  .tally { display: grid; grid-template-columns: repeat(25, 22px); gap: 7.6px; margin-top: 24px } .tally span { height: 22px; border-radius: 50%; background: #274436 }
+  .big { font-size: 47px; font-weight: 700; margin-top: 26px; line-height: 1.1 } .note { font-size: 24px; color: #d8d3b8; margin-top: 10px }
+  .diff { font: 600 20px/1.75 Menlo, monospace; margin-top: 18px; white-space: pre } .diff div { padding: 0 12px; border-radius: 4px; overflow: hidden }
+  .del { background: #57271d; color: #ffc3b3 } .add { background: #1f5a41; color: #c8f2cf } .ctx { color: #93a698 }
+  #end { inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px), #204b38 }
+  #end h1 { position: absolute; left: 64px; top: 78px; width: 640px; font: 800 82px/1 Rockwell, serif; letter-spacing: -1.5px }
+  #end p { position: absolute; left: 64px; top: 372px; width: 600px; font-size: 28px; line-height: 1.4; color: #e6dfc4 }
+  #end .run { position: absolute; left: 64px; top: 520px; background: #13291f; color: #ffd36b; font: 600 21px Menlo, monospace; padding: 19px 24px; border-radius: 8px }
+  #end .by { position: absolute; left: 64px; top: 622px; font-size: 20px; color: #bfc6ac }
+  #grid { position: absolute; left: 768px; top: 38px; display: grid; grid-template-columns: repeat(3, 148px); gap: 16px 12px } #grid img { width: 148px; height: 148px }
+</style>
+<div id="cloth"></div><div id="sash"></div>
+<div id="ask" class="abs"><span id="typed"></span></div>
+<div id="who" class="abs">Claude Code picks the <b>root-cause</b> skill by itself</div>
+<svg id="ring" class="abs" viewBox="0 0 290 290"><circle cx="145" cy="145" r="133" fill="none" stroke="#20302a" stroke-width="7" stroke-dasharray="13 10" stroke-linecap="round" pathLength="828"/></svg>
+<img id="badge" class="abs" src="../assets/badges/root-cause.svg">
+<div id="p1" class="abs panel"><div class="cmd"><i>$</i> repeat.py -n 100 -- python3 flaky_test.py</div><div class="tally" id="t1"></div><div class="big" id="b1"></div><div class="note" id="n1">Now it is a number, not “sometimes”.</div></div>
+<div id="p2" class="abs panel"><div class="cmd">flaky_test.py</div><div class="diff"><div class="ctx">  def test_report_is_ready():</div><div class="del" id="d1">-     time.sleep(0.017)</div><div class="add" id="d2">+     worker.join(timeout=5)</div><div class="ctx">      return reports.get("march") == "ready"</div></div><div class="note" id="n2" style="margin-top:26px;line-height:1.4">The test waited 17 ms. The worker needs up to 20.<br>Now the test waits for the worker.</div></div>
+<div id="p3" class="abs panel"><div class="cmd"><i>$</i> repeat.py -n 100 --baseline 0.21 -- python3 flaky_test.py</div><div class="tally" id="t3"></div><div class="big" id="b3"></div><div class="note" id="n3">13 clean runs would have been proof enough.</div></div>
+<div id="end" class="abs"><h1>Merit badges for your coding agent</h1><p>12 open skills for Claude Code, Codex, Cursor, Gemini CLI and more.</p><div class="run">npx skills add Cilorida/awesome-agent-skills</div><div class="by">Demo: a real Claude Code session, shortened.</div><div id="grid"></div></div>
+<script>
+  const $ = (id) => document.getElementById(id), clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - (1 - clamp(x)) ** 3, seg = (t, a, b) => clamp((t - a) / (b - a));
+  const back = (x) => { x = clamp(x) - 1; return 1 + 2.4 * x ** 3 + 1.4 * x ** 2 };
+  const ask = "flaky_test.py fails sometimes. Find out why and fix it.";
+  for (const id of ["t1", "t3"]) $(id).innerHTML = "<span></span>".repeat(100);
+  const names = ["root-cause", "codebase-map", "test-the-diff", "safe-to-publish", "csv-detective", "accessible-palette", "release-notes", "i18n-sync", "decision-record", "agents-md", "readme-visuals", "skill-forge"];
+  $("grid").innerHTML = names.map((n) => `<img src="../assets/badges/${n}.svg">`).join("");
+  const show = (el, o, y = 0) => { el.style.opacity = o; el.style.transform = `translateY(${y}px)`; el.style.visibility = o ? "visible" : "hidden" };
+  // Passed first, then failed: a tally, not the order in which the runs happened.
+  const tally = (id, t, a, b, bad) => { const n = Math.round(100 * seg(t, a, b)); [...$(id).children].forEach((s, i) => { s.style.background = i >= n ? "#274436" : i < 100 - bad ? "#7cc27a" : "#ff7a5c" }); return n };
+  const DURATION = 21;
+  window.DURATION = DURATION;
+  window.render = (t) => {
+    $("typed").textContent = ask.slice(0, Math.round(ask.length * seg(t, 0.3, 2.3))) + (t < 2.6 && Math.floor(t * 3) % 2 === 0 ? "|" : "");
+    const drop = seg(t, 2.8, 3.3), b = $("badge");
+    b.style.opacity = drop > 0 ? 1 : 0; b.style.transform = `scale(${2.2 - 1.2 * back(drop)}) rotate(${-24 + 14 * ease(drop)}deg)`;
+    const r = $("ring").firstElementChild, sew = seg(t, 3.3, 4.3);
+    $("ring").style.opacity = sew > 0 ? 1 : 0; $("ring").style.clipPath = "none"; $("ring").style.webkitMaskImage = `conic-gradient(#000 ${sew * 360}deg, transparent ${sew * 360}deg)`;
+    show($("who"), ease(seg(t, 3.4, 3.9)));
+    const p2 = seg(t, 8.9, 9.3), p3 = seg(t, 12.9, 13.3);
+    show($("p1"), ease(seg(t, 4.2, 4.6)) * (1 - p2), 20 * (1 - ease(seg(t, 4.2, 4.6))));
+    tally("t1", t, 4.8, 6.6, 21); $("b1").textContent = t > 6.7 ? "21 of 100 runs failed" : ""; $("n1").style.opacity = ease(seg(t, 7.1, 7.5));
+    show($("p2"), ease(p2) * (1 - p3), 20 * (1 - ease(p2)));
+    $("d1").style.opacity = ease(seg(t, 9.5, 9.8)); $("d2").style.opacity = ease(seg(t, 10.2, 10.5)); $("n2").style.opacity = ease(seg(t, 10.8, 11.2));
+    show($("p3"), ease(p3), 20 * (1 - ease(p3)));
+    tally("t3", t, 13.5, 15, 0); $("b3").textContent = t > 15.1 ? "0 of 100 runs failed" : ""; $("n3").style.opacity = ease(seg(t, 15.4, 15.8));
+    show($("end"), ease(seg(t, 17.1, 17.5)));
+    [...$("grid").children].forEach((im, i) => { const k = seg(t, 17.4 + i * 0.07, 17.8 + i * 0.07); im.style.opacity = k > 0 ? 1 : 0; im.style.transform = `scale(${1.6 - 0.6 * back(k)}) rotate(${(i * 37) % 17 - 8}deg)` });
+  };
+  render(Number(location.hash.slice(1)) || 0);
+</script>

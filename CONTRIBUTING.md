@@ -18,8 +18,9 @@ python3 skills/skill-forge/scripts/skill_lint.py --new my-skill --in skills
 1. Write `SKILL.md` and the script.
 2. Add your badge: one entry in `tools/make_badges.py`, then run it. Pick a cloth colour and draw a simple icon. If drawing is not your thing, say so in the pull request and we will do it.
 3. Add the skill to the grid in `README.md` and to `.claude-plugin/marketplace.json`.
-4. Add a test that runs the script on a small example with a known answer.
-5. Check everything:
+4. Add a demo: a `draw` line in `tools/make_demos.sh` and a section in `examples/README.md`.
+5. Add a test that runs the script on a small example with a known answer.
+6. Check everything:
    ```bash
    python3 -m unittest discover -s tests
    python3 skills/skill-forge/scripts/skill_lint.py --strict skills template

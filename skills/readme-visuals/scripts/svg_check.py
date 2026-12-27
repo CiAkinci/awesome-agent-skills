@@ -59,7 +59,8 @@ def check_markdown(path):
     for tag, attrs in HTML_TAG.findall(text):
         a = {k.lower(): v for k, v in re.findall(r"([\w-]+)\s*=\s*\"([^\"]*)\"", attrs)}
         src = a.get("src") or a.get("srcset", "").split(" ")[0]
-        images.append((a.get("alt", "") if tag.lower() == "img" else "source", src))
+        # alt="" is the correct way to mark a decorative image, so only a missing alt counts.
+        images.append(("ok" if "alt" in a or tag.lower() == "source" else "", src))
     for alt, src in images:
         if not alt.strip():
             warnings.append("image without alt text: %s" % src)

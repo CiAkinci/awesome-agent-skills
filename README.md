@@ -12,6 +12,11 @@ npx skills add Cilorida/awesome-agent-skills
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-204b38)](LICENSE) [![Agent Skills open format](https://img.shields.io/badge/format-Agent%20Skills-c8482f)](https://agentskills.io/specification)
 
+<p align="center">
+  <img src="assets/demo.gif" alt="A real Claude Code session: the root-cause skill runs a flaky test 100 times, finds 21 failures, replaces a fixed wait with a join, and proves the fix with 100 clean runs" width="100%">
+  <br><sub>A real Claude Code session, shortened. The prompt, the numbers and the fix are unchanged.</sub>
+</p>
+
 [The badges](#the-badges) · [See them work](#see-them-work) · [Works with](#works-with) · [Install](#install) · [Add your own](#earn-your-own-badge)
 
 ## The badges
@@ -43,23 +48,21 @@ Say what you want in your own words. Your agent reads the descriptions and picks
 
 ## See them work
 
-These pictures are real output, drawn by the `readme-visuals` skill from the files in [`examples/`](examples). Clone the repo to run them yourself. The full commands are in [`tools/make_demos.sh`](tools/make_demos.sh).
+These pictures are real output, drawn by the `readme-visuals` skill. **[See all 12, with commands you can run](examples/README.md).**
+
+**The key was deleted. It is still in the history.**
+
+<img src="assets/demos/safe-to-publish.svg" alt="safe-to-publish finds an AWS key in an old commit and shows it redacted" width="680">
 
 **You asked for a sales chart. The file had other plans.**
 
-<img src="assets/demo-csv.svg" alt="csv-detective finds a duplicated row, zip codes that would lose leading zeros, Berlin spelled two ways, blanks written as N/A, an outlier and ambiguous dates" width="680">
+<img src="assets/demos/csv-detective.svg" alt="csv-detective finds a duplicated row, zip codes that would lose leading zeros, Berlin spelled two ways, blanks written as N/A, an outlier and ambiguous dates" width="680">
 
-**“It only fails sometimes” becomes a number, and a finish line for the fix.**
+**The tests are green, and nobody ever tried the gift code.**
 
-<img src="assets/demo-flaky.svg" alt="root-cause runs a flaky test 40 times, groups the failures and says how many clean runs would prove a fix" width="680">
+<img src="assets/demos/test-the-diff.svg" alt="test-the-diff lists five changed lines in src/cart.js that no test has run" width="600">
 
-**Contrast failures come with the closest colour that passes.**
-
-<img src="assets/demo-contrast.svg" alt="accessible-palette checks a CSS file and suggests a new text or background colour for each failing pair" width="600">
-
-**The German build would have shown customers a raw placeholder.**
-
-<img src="assets/demo-i18n.svg" alt="i18n-sync finds a renamed placeholder, a lost link tag and an untranslated string in German, and a missing key in Turkish" width="700">
+We gave this one to Claude Code with the words “Is this change tested? Fill the gaps that matter.” It wrote the missing tests, and they exposed three bugs: a gift code could push the total below zero, raise it, or turn it into `NaN`.
 
 ## Works with
 
@@ -179,6 +182,6 @@ If one of these saves you an afternoon, a star helps the next person find it.
 
 ## Credits
 
-Inspired by [anthropics/skills](https://github.com/anthropics/skills) and built on the open [Agent Skills](https://agentskills.io) format. All skills, scripts and artwork here were written for this project. [MIT licensed](LICENSE).
+Made by [Cihan AKINCI](https://github.com/Cilorida). Inspired by [anthropics/skills](https://github.com/anthropics/skills) and built on the open [Agent Skills](https://agentskills.io) format. All skills, scripts and artwork here were written for this project. [MIT licensed](LICENSE).
 
 This is an independent project. It is not affiliated with or endorsed by Anthropic, OpenAI, Google, GitHub, Cursor or any other company named here.

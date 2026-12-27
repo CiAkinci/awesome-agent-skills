@@ -18,6 +18,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
+CODE = re.compile(r"\.(py|[cm]?[jt]sx?|go|rs|rb|java|kt|swift|cc?|cpp|hpp?|cs|php|scala|dart|vue|svelte|exs?)$")
+TEST = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|[._](test|spec)\.\w+$|(^|/)(test_|conftest)[^/]*\.py$|_test\.(go|py)$")
+
+
 def git(*args):
     r = subprocess.run(["git", "-c", "core.quotepath=off"] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
@@ -110,7 +114,8 @@ def main():
     for name, lines in sorted(changed_lines(args.base).items()):
         key = match(name, cov)
         if key is None:
-            unmeasured.append(name)
+            if CODE.search(name) and not TEST.search(name):
+                unmeasured.append(name)
             continue
         code = {n for n in lines if n in cov[key]}
         missed = {n for n in code if cov[key][n] == 0}
@@ -132,7 +137,7 @@ def main():
                 if g["to"] - g["from"] >= 6:
                     print("         ... to line %d" % g["to"])
         if unmeasured:
-            print("\nchanged but not in the report: " + ", ".join(unmeasured))
+            print("\nchanged, but no test loads these files: " + ", ".join(unmeasured))
     return 1 if pct < args.min else 0
 
 

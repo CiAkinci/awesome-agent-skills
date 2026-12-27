@@ -20,6 +20,7 @@ Update all of these, or the tests fail or installs break:
 2. the grid in `README.md`
 3. `tools/make_badges.py`, then run it
 4. the `skills` list in `.claude-plugin/marketplace.json`
-5. a test class in `tests/test_scripts.py`
+5. a `draw` line in `tools/make_demos.sh`, then run it, and a section in `examples/README.md`
+6. a test class in `tests/test_scripts.py`
 
 The version lives in `plugin.json` and `gemini-extension.json`. Keep them equal.

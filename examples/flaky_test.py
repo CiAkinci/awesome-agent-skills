@@ -1,20 +1,23 @@
-"""A test with a race in it: it passes most of the time. Try:
-python3 skills/root-cause/scripts/repeat.py -n 40 -- python3 examples/flaky_test.py"""
+"""Checks that a finished report can be read back."""
 import random
 import sys
 import threading
 import time
 
-results = {}
+reports = {}
 
 
-def fetch(name):
-    time.sleep(random.uniform(0, 0.02))
-    results[name] = "done"
+def build_report(month):
+    time.sleep(random.uniform(0, 0.02))  # stands in for the real work
+    reports[month] = "ready"
 
 
-worker = threading.Thread(target=fetch, args=("report",))
-worker.start()
-time.sleep(0.017)  # the bug: hoping the worker is finished instead of joining it
-if results.get("report") != "done":
-    sys.exit("AssertionError: report missing after 17 ms")
+def test_report_is_ready():
+    threading.Thread(target=build_report, args=("march",)).start()
+    time.sleep(0.017)
+    return reports.get("march") == "ready"
+
+
+if __name__ == "__main__":
+    if not test_report_is_ready():
+        sys.exit("FAILED test_report_is_ready: no report for march")
