@@ -13,8 +13,8 @@ npx skills add Cilorida/awesome-agent-skills
 [![License: MIT](https://img.shields.io/badge/license-MIT-204b38)](LICENSE) [![Agent Skills open format](https://img.shields.io/badge/format-Agent%20Skills-c8482f)](https://agentskills.io/specification)
 
 <p align="center">
-  <img src="assets/demo.gif" alt="A real Claude Code session: the root-cause skill runs a flaky test 100 times, finds 21 failures, replaces a fixed wait with a join, and proves the fix with 100 clean runs" width="100%">
-  <br><sub>A real Claude Code session, shortened. The prompt, the numbers and the fix are unchanged.</sub>
+  <img src="assets/demo.gif" alt="A recorded Claude Code session, retold as a short film: the root-cause skill runs a flaky test 100 times, finds 21 failures, replaces a fixed wait with a join, and proves the fix with 100 clean runs" width="100%">
+  <br><sub>A recorded Claude Code session, retold as a short film. The prompt, the numbers and the fix are unchanged.</sub>
 </p>
 
 [The badges](#the-badges) · [See them work](#see-them-work) · [Works with](#works-with) · [Install](#install) · [Add your own](#earn-your-own-badge)
