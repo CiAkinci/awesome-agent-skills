@@ -5,7 +5,7 @@ Each picture is real output from the script inside the skill. The demo files hav
 Some skills read git history. For those, build the demo shop first. It is a small throwaway repo:
 
 ```bash
-git clone --depth 1 https://github.com/Cilorida/awesome-agent-skills && cd awesome-agent-skills
+git clone --depth 1 https://github.com/CiAkinci/awesome-agent-skills && cd awesome-agent-skills
 export SKILLS=$PWD/skills
 sh examples/make_demo_repo.sh /tmp/shop
 ```
