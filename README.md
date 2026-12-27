@@ -81,7 +81,7 @@ Two folder names cover all of these: `.agents/skills` and `.claude/skills`. Put 
 
 Folders come from each product's own documentation, read in December 2026. The [skills CLI](https://github.com/vercel-labs/skills) lists many more agents that use `.agents/skills`.
 
-> **How far this is tested:** installing was tested in Claude Code and with the skills CLI. In Claude Code, five of the skills were given everyday requests and loaded on their own. All 12 pass the official [`skills-ref`](https://github.com/agentskills/agentskills/tree/main/skills-ref) validator. The other agents have not been tried by hand yet. If you use one, [tell us how it went](https://github.com/Cilorida/awesome-agent-skills/issues).
+> **How far this is tested:** installing was tested in Claude Code, with the skills CLI and with the GitHub CLI. In Claude Code, six of the skills were given everyday requests and loaded on their own. All 12 pass the official [`skills-ref`](https://github.com/agentskills/agentskills/tree/main/skills-ref) validator. The other agents have not been tried by hand yet. If you use one, [tell us how it went](https://github.com/Cilorida/awesome-agent-skills/issues).
 
 ## Install
 

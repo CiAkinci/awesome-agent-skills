@@ -58,7 +58,10 @@ try {
   }));
   const ffmpeg = (args) => promisify(execFile)("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(tmp, "f%05d.jpg"), ...args]);
   await Promise.all([
-    ffmpeg(["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4]),
+    ffmpeg(["-c:v", "libx264", "-crf", "18",
+      // The JPEG frames are full range. Video sites expect limited range and bt709.
+      "-vf", "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
+      "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", mp4]),
     gif && ffmpeg(["-vf", "fps=12,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle", gif]),
   ]);
   console.log(`${frames} frames -> ${[mp4, gif].filter(Boolean).join(", ")}`);
