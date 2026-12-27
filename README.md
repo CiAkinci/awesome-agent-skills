@@ -7,7 +7,7 @@
 **12 skills that make coding agents check instead of guess.** Each one pairs short instructions with a small, tested script, so your agent measures the flaky test, finds the untested line and calculates the contrast. One format, every agent.
 
 ```bash
-npx skills add CihanLabs/awesome-agent-skills
+npx skills add Cilorida/awesome-agent-skills
 ```
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-204b38)](LICENSE) [![Agent Skills open format](https://img.shields.io/badge/format-Agent%20Skills-c8482f)](https://agentskills.io/specification)
@@ -78,27 +78,27 @@ Two folder names cover all of these: `.agents/skills` and `.claude/skills`. Put 
 
 Folders come from each product's own documentation, read in December 2026. The [skills CLI](https://github.com/vercel-labs/skills) lists many more agents that use `.agents/skills`.
 
-> **How far this is tested:** installing was tested in Claude Code and with the skills CLI. In Claude Code, five of the skills were given everyday requests and loaded on their own. All 12 pass the official [`skills-ref`](https://github.com/agentskills/agentskills/tree/main/skills-ref) validator. The other agents have not been tried by hand yet. If you use one, [tell us how it went](https://github.com/CihanLabs/awesome-agent-skills/issues).
+> **How far this is tested:** installing was tested in Claude Code and with the skills CLI. In Claude Code, five of the skills were given everyday requests and loaded on their own. All 12 pass the official [`skills-ref`](https://github.com/agentskills/agentskills/tree/main/skills-ref) validator. The other agents have not been tried by hand yet. If you use one, [tell us how it went](https://github.com/Cilorida/awesome-agent-skills/issues).
 
 ## Install
 
 **Any agent.** The installer asks which skills and agents you want:
 
 ```bash
-npx skills add CihanLabs/awesome-agent-skills
+npx skills add Cilorida/awesome-agent-skills
 ```
 
 One skill, one agent, no questions:
 
 ```bash
-npx skills add CihanLabs/awesome-agent-skills --skill root-cause -a codex -y
+npx skills add Cilorida/awesome-agent-skills --skill root-cause -a codex -y
 ```
 
 <details>
 <summary><b>Claude Code</b>, as a plugin</summary>
 
 ```
-/plugin marketplace add CihanLabs/awesome-agent-skills
+/plugin marketplace add Cilorida/awesome-agent-skills
 /plugin install open-agent-skills@open-agent-skills
 ```
 
@@ -109,7 +109,7 @@ Skills from a plugin carry its name: `/open-agent-skills:root-cause`.
 <summary><b>Codex</b>, as a plugin</summary>
 
 ```bash
-codex plugin marketplace add CihanLabs/awesome-agent-skills
+codex plugin marketplace add Cilorida/awesome-agent-skills
 ```
 
 Then open `/plugins` in Codex and install Open Agent Skills.
@@ -119,7 +119,7 @@ Then open `/plugins` in Codex and install Open Agent Skills.
 <summary><b>Gemini CLI</b>, as an extension</summary>
 
 ```bash
-gemini extensions install https://github.com/CihanLabs/awesome-agent-skills
+gemini extensions install https://github.com/Cilorida/awesome-agent-skills
 ```
 
 If you moved to Antigravity, use the `npx skills` command above with `-a antigravity`.
@@ -129,7 +129,7 @@ If you moved to Antigravity, use the `npx skills` command above with `-a antigra
 <summary><b>GitHub CLI</b></summary>
 
 ```bash
-gh skill install CihanLabs/awesome-agent-skills root-cause
+gh skill install Cilorida/awesome-agent-skills root-cause
 ```
 </details>
 
@@ -137,7 +137,7 @@ gh skill install CihanLabs/awesome-agent-skills root-cause
 <summary><b>By hand</b>, without Node</summary>
 
 ```bash
-git clone --depth 1 https://github.com/CihanLabs/awesome-agent-skills
+git clone --depth 1 https://github.com/Cilorida/awesome-agent-skills
 mkdir -p .agents/skills
 cp -R awesome-agent-skills/skills/* .agents/skills/
 ```
@@ -173,7 +173,7 @@ Is there something your agent keeps getting wrong? That is a skill waiting to be
 python3 skills/skill-forge/scripts/skill_lint.py --new my-skill --in skills
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains the rest, and every accepted skill gets its own badge. No time to write it? [Describe what goes wrong](https://github.com/CihanLabs/awesome-agent-skills/issues/new?template=skill-idea.yml) and someone else can.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the rest, and every accepted skill gets its own badge. No time to write it? [Describe what goes wrong](https://github.com/Cilorida/awesome-agent-skills/issues/new?template=skill-idea.yml) and someone else can.
 
 If one of these saves you an afternoon, a star helps the next person find it.
 

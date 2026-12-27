@@ -3,9 +3,9 @@
   "name": "open-agent-skills",
   "version": "1.0.0",
   "description": "12 portable agent skills with tested, dependency-free scripts: debugging, test gaps, repo safety, release notes, CSV checks, i18n, contrast and more.",
-  "author": { "name": "Cihan AKINCI", "url": "https://github.com/CihanLabs" },
-  "homepage": "https://github.com/CihanLabs/awesome-agent-skills",
-  "repository": "https://github.com/CihanLabs/awesome-agent-skills",
+  "author": { "name": "Cihan AKINCI", "url": "https://github.com/Cilorida" },
+  "homepage": "https://github.com/Cilorida/awesome-agent-skills",
+  "repository": "https://github.com/Cilorida/awesome-agent-skills",
   "license": "MIT",
   "keywords": ["agent-skills", "skills", "debugging", "testing", "code-quality", "documentation"]
 }
