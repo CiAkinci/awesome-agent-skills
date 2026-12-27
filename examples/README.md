@@ -18,12 +18,12 @@ You can also open a folder with your agent and just ask. The quotes below are go
 
 <img src="../assets/demos/root-cause.svg" alt="Failures grouped by message, with the number of clean runs that would prove a fix">
 
-The last line is the useful one: it says when a fix is proven. Your numbers will differ a little, because the test is random.
+The last line is the useful one: it says when a fix is proven. Your numbers will differ, because the test is random.
 
 <details><summary>Run it</summary>
 
 ```bash
-python3 $SKILLS/root-cause/scripts/repeat.py -n 40 -- python3 examples/flaky_test.py
+python3 $SKILLS/root-cause/scripts/repeat.py -n 100 -- python3 examples/flaky_test.py
 ```
 </details>
 

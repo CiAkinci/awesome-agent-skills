@@ -16,7 +16,7 @@ draw() {
   (cd "$folder" && python3 "$root/skills/readme-visuals/scripts/terminal_svg.py" -o "$root/assets/demos/$skill.svg" \
     --title "$skill" --prompt "$prompt" --highlight "$mark" -- python3 "$root/skills/$skill/scripts/$1" $(shift; echo "$@")) &
 }
-draw root-cause "repeat.py -n 40 -- python3 flaky_test.py" "^Flaky" examples repeat.py -n 40 -- python3 flaky_test.py
+draw root-cause "repeat.py -n 100 -- python3 flaky_test.py" "^Flaky" examples repeat.py -n 100 -- python3 flaky_test.py
 draw csv-detective "profile_csv.py orders.csv" "!" examples profile_csv.py orders.csv
 draw accessible-palette "contrast.py --css theme.css" "nearest fix" examples contrast.py --css theme.css
 draw i18n-sync "i18n_check.py locales" "^  error" examples i18n_check.py locales
