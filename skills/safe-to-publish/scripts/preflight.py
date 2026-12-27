@@ -8,7 +8,8 @@ private addresses, then at repo hygiene: tracked .env files, large files,
 missing license, author emails. --history also scans every past commit, which
 matters because publishing a repo publishes all of it.
 
-Secrets are always redacted in the output. Nothing leaves your machine.
+Each secret is shown with its line, redacted, so nobody has to open the file to
+judge it. Nothing leaves your machine.
 Exit codes: 0 no blockers, 1 blockers found, 2 usage error. Read-only.
 """
 import argparse
@@ -52,10 +53,21 @@ def entropy(s):
 
 
 def redact(s):
-    return s[:4] + "*" * min(12, max(4, len(s) - 4))
+    # The first letters help to recognise a long key, but give away too much of a short password.
+    return (s[:4] if len(s) >= 20 else "") + "*" * 12
+
+
+def redact_line(line):
+    """The line with every secret masked, also ones that no rule reported."""
+    for _, rx in RULES:
+        line = rx.sub(lambda m: m.group(0).replace(m.group(m.lastindex or 0), redact(m.group(m.lastindex or 0))), line)
+    line = re.sub(r"[A-Za-z0-9+/_=-]{16,}", lambda m: redact(m.group(0)) if re.search(r"\d", m.group(0)) and re.search(r"[A-Za-z]", m.group(0)) else m.group(0), line).strip()
+    start = max(0, line.find("****") - 60)
+    return ("..." if start else "") + line[start:start + 100] + ("..." if len(line) > start + 100 else "")
 
 
 def scan_line(line):
+    """(rule, redacted secret, redacted line, secret) for the first secret in the line, or None."""
     if len(line) > 5000:
         line = line[:5000]
     for name, rx in RULES:
@@ -65,7 +77,9 @@ def scan_line(line):
         secret = m.group(m.lastindex or 0)
         if PLACEHOLDER.search(secret) or (name in ("hardcoded secret", "OpenAI API key") and entropy(secret) < 3.2):
             continue
-        return name, "private key block" if name == "private key" else redact(secret)
+        if name == "private key":
+            return name, "private key block", "", secret
+        return name, redact(secret), redact_line(line), secret
     return None
 
 
@@ -88,7 +102,7 @@ def scan_tree(repo):
         for i, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
             hit = scan_line(line)
             if hit:
-                blockers.append({"where": "%s:%d" % (name, i), "what": "%s  %s" % hit})
+                blockers.append({"where": "%s:%d" % (name, i), "what": "%s  %s" % hit[:2], "line": hit[2]})
             for label, rx in PERSONAL:
                 m = rx.search(line)
                 if m and (label, m.group(0)) not in seen:
@@ -116,9 +130,9 @@ def scan_history(repo):
                 found.append({"where": "%s (commit %s)" % (name, commit), "what": "sensitive file in history"})
         elif line.startswith("+") and not line.startswith("+++"):
             hit = scan_line(line[1:])
-            if hit and (name, hit) not in seen:
-                seen.add((name, hit))
-                found.append({"where": "%s (commit %s)" % (name, commit), "what": "%s  %s" % hit})
+            if hit and (name, hit[3]) not in seen:
+                seen.add((name, hit[3]))
+                found.append({"where": "%s (commit %s)" % (name, commit), "what": "%s  %s" % hit[:2], "line": hit[2]})
     return found
 
 
@@ -149,6 +163,8 @@ def main():
                 width = min(44, max(len(r["where"]) for r in rows))
                 for r in rows:
                     print("  %-*s  %s" % (width, r["where"], r["what"]))
+                    if r.get("line"):
+                        print("      " + r["line"])
                 print()
         n = len(blockers) + len(history)
         print("NOT safe to publish: %d blocker(s)." % n if n else "No blockers found.")

@@ -220,6 +220,23 @@ class SafeToPublish(Case):
         self.assertIn("ada@example.com", out)
         self.assertNotIn(key, out)
 
+    def test_shows_the_line_without_any_secret(self):
+        key, other = "AKIA" + "QWERTYUIOPASDFGH", "wJalr9XUtnFEMI7K8MDENGbPxRfiCY" + "zK4q"
+        passwords = ["Tr4il-map!9xQ", "b7Kd!wPz3-Lu"]
+        self.git("init", "-q")
+        self.write("LICENSE", "MIT")
+        self.write("deploy.js", "const old = ['%s', '%s'] // staging user\n" % (key, other))
+        self.write("db.py", "".join("password = '%s'\n" % p for p in passwords))
+        self.commit("oops")
+        for extra in ([], ["--json"]):
+            out = self.run_script(self.S, ".", "--history", *extra, code=1)
+            self.assertIn("const old = ['AKIA************'", out)
+            self.assertIn("// staging user", out)
+            for secret in [key, other] + passwords:
+                self.assertNotIn(secret, out)
+                self.assertNotIn(secret[:6], out)
+        self.assertEqual(self.run_script(self.S, ".", "--history", code=1).count("db.py (commit"), 2)
+
     def test_placeholders_are_ignored(self):
         self.git("init", "-q")
         self.write("LICENSE", "MIT")

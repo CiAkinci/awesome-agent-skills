@@ -16,13 +16,13 @@ Script paths below are relative to this skill's folder.
    ```bash
    python3 scripts/preflight.py path/to/repo --history
    ```
-   Secrets are redacted in the output. Keep them that way: never paste a full secret into the chat, a commit or an issue.
+   The script shows each finding with its line and hides the secret.
 
-2. **Judge each blocker.** Open the line. A sample value in a test is fine. If you cannot tell, treat it as real.
+2. **Judge each blocker from the redacted line.** Do not open the file or the commit, and do not print a tracked `.env`. That would copy the whole secret into this conversation. The path, the variable name and the comment usually show whether it is a sample. If they do not, ask the user to look, or treat it as real.
 
 3. **For every real secret, in this order:**
    1. **Revoke it now** at the provider and create a new one. This is the only step that makes a leaked key harmless. The user has to do it, so give them the exact page.
-   2. Move the value to an environment variable or secret store, and add the file to `.gitignore`.
+   2. Once it is revoked, the file is safe to open. Read the value from an environment variable or secret store instead, and add any secret file to `.gitignore`. The user puts the new key there. Never ask for it in the chat.
    3. Remove it from history only if the repo is still private. See below.
 
 4. **Read what a pattern cannot catch.** Skim the README, comments, fixtures, screenshots and issue templates for:
