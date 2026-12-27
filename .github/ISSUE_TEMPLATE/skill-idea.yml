@@ -1,0 +1,19 @@
+name: Skill idea
+description: Something your coding agent keeps getting wrong
+labels: ["skill idea"]
+body:
+  - type: textarea
+    id: failure
+    attributes:
+      label: What goes wrong today?
+      description: What did you ask for, what did the agent do, and what did you want?
+    validations:
+      required: true
+  - type: textarea
+    id: skill
+    attributes:
+      label: What should the skill make it do?
+  - type: input
+    id: agent
+    attributes:
+      label: Which agent do you use?

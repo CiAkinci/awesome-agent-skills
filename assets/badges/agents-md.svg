@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Agent instructions badge">
+<defs><pattern id="w-agent-instructions" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H4" stroke="#fff" stroke-opacity=".13" stroke-width="1.6"/><path d="M0 2H4" stroke="#000" stroke-opacity=".1" stroke-width="1.2"/></pattern></defs>
+<circle cx="80" cy="82" r="76" fill="#000" fill-opacity=".22"/>
+<circle cx="80" cy="80" r="75" fill="#f6edd6"/>
+<circle cx="80" cy="80" r="71" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="8" stroke-dasharray="1.5 2.2"/>
+<circle cx="80" cy="80" r="66" fill="#3b7fb3"/>
+<circle cx="80" cy="80" r="66" fill="url(#w-agent-instructions)"/>
+<circle cx="80" cy="80" r="59" fill="none" stroke="#f6edd6" stroke-width="2.4" stroke-dasharray="6.5 4.8" stroke-linecap="round"/>
+<path fill="none" stroke="#f6edd6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M80 40v82"/><path fill="#f0b43a" d="M52 46h52l12 11-12 11H52z"/><path fill="#f6edd6" d="M108 76H60L48 87l12 11h48z"/><path stroke="#3b7fb3" stroke-width="4" stroke-linecap="round" d="M62 57h34M70 87h28"/>
+</svg>

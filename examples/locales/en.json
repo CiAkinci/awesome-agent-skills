@@ -1,0 +1,8 @@
+{
+  "greeting": "Welcome back, {name}",
+  "cart": { "total": "Total: {amount}", "empty": "Your cart is empty" },
+  "files_one": "{{count}} file",
+  "files_other": "{{count}} files",
+  "terms": "I accept the <a>terms of service</a>",
+  "delete": "Delete this project?"
+}

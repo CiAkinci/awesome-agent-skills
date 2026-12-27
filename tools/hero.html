@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hero, 1280 x 640</title>
+<!-- Source of assets/hero.png. Render: see tools/README.md -->
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: transparent }
+  .cloth {
+    position: relative; width: 1280px; height: 640px; overflow: hidden; color: #f6edd6;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 1.5px, transparent 1.5px 4px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,.09) 0 1px, transparent 1px 5px),
+      #204b38;
+  }
+  .sash {
+    position: absolute; width: 456px; height: 1100px; left: 778px; top: -230px; transform: rotate(16deg);
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1.5px, transparent 1.5px 4px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+      #cbb482;
+    box-shadow: 0 0 0 3px #a8925f, 0 18px 50px rgba(0,0,0,.45);
+  }
+  .sash::before, .sash::after { content: ""; position: absolute; top: 0; bottom: 0; border-left: 3px dashed #8c774a }
+  .sash::before { left: 14px } .sash::after { right: 14px }
+  .badges { position: absolute; left: 50%; top: 286px; width: 390px; margin-left: -195px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px 4px }
+  .badges img { width: 128px; height: 128px; display: block; transform: rotate(calc(-16deg + var(--r))); filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)) }
+  .words { position: absolute; left: 64px; top: 64px; width: 660px }
+  h1 { font: 800 92px/0.98 Rockwell, "Rockwell Nova", Superclarendon, serif; letter-spacing: -2px }
+  p { font: 400 29px/1.38 Rockwell, serif; margin-top: 30px; width: 590px; color: #e6dfc4 }
+  .cmd { display: inline-block; margin-top: 38px; padding: 16px 22px; border-radius: 8px; background: #132c21; color: #ffd36b; font: 600 20.5px/1 Menlo, monospace; white-space: nowrap }
+</style>
+<div class="cloth">
+  <div class="sash"><div class="badges" id="b"></div></div>
+  <div class="words">
+    <h1>Merit badges for your coding agent</h1>
+    <p>12 open skills for Claude Code, Codex, Cursor, Gemini CLI and every agent that reads SKILL.md.</p>
+    <div class="cmd">npx skills add CihanLabs/awesome-agent-skills</div>
+  </div>
+</div>
+<script>
+  const order = ["safe-to-publish","codebase-map","i18n-sync","root-cause","skill-forge","csv-detective","accessible-palette","test-the-diff","release-notes","decision-record","readme-visuals","agents-md"];
+  const tilt = [-7, 4, 8, 5, -4, -6, 3, 9, -5, -8, 6, -3];
+  document.getElementById("b").innerHTML = order.map((n, i) => `<img style="--r:${tilt[i]}deg" src="../assets/badges/${n}.svg">`).join("");
+</script>

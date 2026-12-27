@@ -1,0 +1,8 @@
+{
+  "greeting": "Willkommen zurück, {name}",
+  "cart": { "total": "Summe: {betrag}", "empty": "Dein Warenkorb ist leer" },
+  "files_one": "{{count}} Datei",
+  "files_other": "{{count}} Dateien",
+  "terms": "Ich akzeptiere die Nutzungsbedingungen",
+  "delete": "Delete this project?"
+}

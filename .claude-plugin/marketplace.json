@@ -1,0 +1,29 @@
+{
+  "name": "open-agent-skills",
+  "description": "12 portable agent skills with tested, dependency-free scripts: debugging, test gaps, repo safety, release notes, CSV checks, i18n, contrast and more.",
+  "owner": { "name": "Cihan AKINCI", "url": "https://github.com/CihanLabs" },
+  "plugins": [
+    {
+      "name": "open-agent-skills",
+      "description": "12 portable agent skills with tested, dependency-free scripts: debugging, test gaps, repo safety, release notes, CSV checks, i18n, contrast and more.",
+      "source": "./",
+      "strict": false,
+      "license": "MIT",
+      "homepage": "https://github.com/CihanLabs/awesome-agent-skills",
+      "skills": [
+        "./skills/accessible-palette",
+        "./skills/agents-md",
+        "./skills/codebase-map",
+        "./skills/csv-detective",
+        "./skills/decision-record",
+        "./skills/i18n-sync",
+        "./skills/readme-visuals",
+        "./skills/release-notes",
+        "./skills/root-cause",
+        "./skills/safe-to-publish",
+        "./skills/skill-forge",
+        "./skills/test-the-diff"
+      ]
+    }
+  ]
+}

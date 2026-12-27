@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 579 301" width="579" height="301" role="img" aria-labelledby="t">
+<title id="t">Terminal: contrast.py --css theme.css</title>
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px;white-space:pre}</style>
+<rect width="579" height="301" rx="10" fill="#16241d"/>
+<path d="M0 38 V10 A10 10 0 0 1 10 0 H569 A10 10 0 0 1 579 10 V38 Z" fill="#22352b"/>
+<circle cx="22" cy="19" r="5.5" fill="#e5674f"/>
+<circle cx="41" cy="19" r="5.5" fill="#e8b23a"/>
+<circle cx="60" cy="19" r="5.5" fill="#5faa62"/>
+<text x="289" y="24" text-anchor="middle" fill="#93a698">accessible-palette</text>
+<text y="70" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">$ </tspan><tspan x="36.9" fill="#e6eadf" font-weight="700">contrast.py --css theme.css</tspan></text>
+<text y="91" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">ok    14.84:1  #1f2a24 on #ffffff  theme.css:9 body</tspan></text>
+<text y="112" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">FAIL   2.54:1  #9aa5a0 on #ffffff  theme.css:10 .caption</tspan></text>
+<text y="133" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">                 nearest fix: text #6f7974 or background #393939</tspan></text>
+<text y="154" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">FAIL   2.83:1  #ffffff on #ff6b35  theme.css:11 .button</tspan></text>
+<text y="175" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">                 nearest fix: text #323232 or background #d24600</tspan></text>
+<text y="196" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">ok     6.32:1  #ffffff on #a83c10  theme.css:12 .button:hover</tspan></text>
+<text y="217" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">FAIL   1.64:1  #f4c430 on #ffffff  theme.css:13 .badge</tspan></text>
+<text y="238" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">                 nearest fix: text #927206 or background #555555</tspan></text>
+<text y="280" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">5 pair(s), 3 below 4.5:1</tspan></text>
+</svg>

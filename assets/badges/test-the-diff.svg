@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Test the diff badge">
+<defs><pattern id="w-test-the-diff" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H4" stroke="#fff" stroke-opacity=".13" stroke-width="1.6"/><path d="M0 2H4" stroke="#000" stroke-opacity=".1" stroke-width="1.2"/></pattern></defs>
+<circle cx="80" cy="82" r="76" fill="#000" fill-opacity=".22"/>
+<circle cx="80" cy="80" r="75" fill="#f6edd6"/>
+<circle cx="80" cy="80" r="71" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="8" stroke-dasharray="1.5 2.2"/>
+<circle cx="80" cy="80" r="66" fill="#1c7f78"/>
+<circle cx="80" cy="80" r="66" fill="url(#w-test-the-diff)"/>
+<circle cx="80" cy="80" r="59" fill="none" stroke="#f6edd6" stroke-width="2.4" stroke-dasharray="6.5 4.8" stroke-linecap="round"/>
+<path fill="#f0b43a" d="M59 84h26v20a13 13 0 0 1-26 0z"/><path fill="none" stroke="#f6edd6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M52 44h40M59 44v60a13 13 0 0 0 26 0V44"/><path stroke="#f6edd6" stroke-width="7" stroke-linecap="round" d="M108 56v20M98 66h20M98 98h20"/>
+</svg>

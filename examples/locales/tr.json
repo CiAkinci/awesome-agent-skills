@@ -1,0 +1,7 @@
+{
+  "greeting": "Tekrar hoş geldin, {name}",
+  "cart": { "total": "Toplam: {amount}" },
+  "files_other": "{{count}} dosya",
+  "terms": "<a>Kullanım koşullarını</a> kabul ediyorum",
+  "delete": "Bu proje silinsin mi?"
+}

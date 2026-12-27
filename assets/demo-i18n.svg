@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 706 280" width="706" height="280" role="img" aria-labelledby="t">
+<title id="t">Terminal: i18n_check.py locales/</title>
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px;white-space:pre}</style>
+<rect width="706" height="280" rx="10" fill="#16241d"/>
+<path d="M0 38 V10 A10 10 0 0 1 10 0 H696 A10 10 0 0 1 706 10 V38 Z" fill="#22352b"/>
+<circle cx="22" cy="19" r="5.5" fill="#e5674f"/>
+<circle cx="41" cy="19" r="5.5" fill="#e8b23a"/>
+<circle cx="60" cy="19" r="5.5" fill="#5faa62"/>
+<text x="353" y="24" text-anchor="middle" fill="#93a698">i18n-sync</text>
+<text y="70" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">$ </tspan><tspan x="36.9" fill="#e6eadf" font-weight="700">i18n_check.py locales/</tspan></text>
+<text y="91" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">base en: 7 keys</tspan></text>
+<text y="133" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">de  100% translated, 2 error(s), 1 warning(s)</tspan></text>
+<text y="154" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">  error  cart.total                   lost amount; unknown betrag</tspan></text>
+<text y="175" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">  error  terms                        HTML tags differ from the base text</tspan></text>
+<text y="196" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">  warn   delete                       same as base text: &#x27;Delete this project?&#x27;</tspan></text>
+<text y="238" fill="#e6eadf" xml:space="preserve"><tspan x="20.0">tr  86% translated, 1 error(s), 0 warning(s)</tspan></text>
+<text y="259" fill="#e6eadf" xml:space="preserve"><tspan x="20.0" fill="#ffc94d" font-weight="700">  error  cart.empty                   missing</tspan></text>
+</svg>

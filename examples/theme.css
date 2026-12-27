@@ -1,0 +1,13 @@
+/* A small theme with three contrast problems. Try:
+   python3 skills/accessible-palette/scripts/contrast.py --css examples/theme.css */
+:root {
+  --ink: #1f2a24;
+  --paper: #ffffff;
+  --muted: #9aa5a0;
+  --brand: #ff6b35;
+}
+body { color: var(--ink); background: var(--paper); }
+.caption { color: var(--muted); background: var(--paper); }
+.button { color: var(--paper); background: var(--brand); }
+.button:hover { color: var(--paper); background: #a83c10; }
+.badge { color: #f4c430; background: var(--paper); }
