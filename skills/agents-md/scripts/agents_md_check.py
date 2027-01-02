@@ -19,7 +19,7 @@ SKIP = {".git", "node_modules", "vendor", "dist", "build", ".venv", "venv", "tar
 CODE = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"```[^\n]*\n(.*?)```", re.S)
 PATHISH = re.compile(r"^\.?/?[\w@.-]+(?:/[\w@.\[\]-]+)+/?$|^[\w-]+\.(?:md|json|toml|ya?ml|py|ts|tsx|js|jsx|go|rs|rb|sh|sql|lock)$")
-NPM_RUN = re.compile(r"\b(?:npm|pnpm|yarn|bun) run ([\w:.-]+)")
+NPM_RUN = re.compile(r"\b(?:npm|pnpm|yarn|bun) run (?:-\S+ )*([\w:./@-]+)")
 MAKE = re.compile(r"(?:^|[\s;&`])make ([a-zA-Z][\w.-]*)", re.M)
 IMPORT = re.compile(r"^@([\w./-]+)\s*$", re.M)
 
@@ -41,7 +41,10 @@ def make_targets(repo):
     for name in ("Makefile", "makefile", "GNUmakefile"):
         f = repo / name
         if f.is_file():
-            return set(re.findall(r"^([a-zA-Z][\w.-]*)\s*:(?!=)", f.read_text(encoding="utf-8", errors="replace"), re.M)), True
+            text = f.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"^-?include\s", text, re.M):
+                break  # the target may live in an included file, so nothing can be called missing
+            return {t for left in re.findall(r"^([^\s#:=][^#:=\n]*?)\s*::?(?!=)", text, re.M) for t in left.split()}, True
     return set(), False
 
 
@@ -61,6 +64,9 @@ def check_file(repo, path, scripts, targets):
         if (repo / rel).exists() or (path.parent / rel).exists():
             continue
         first = rel.split("/")[0]
+        # Build output, samples and paths on the machine itself are not part of the repo.
+        if first in SKIP or rel.startswith("path/to/") or (token.startswith("/") and not (repo / first).exists()):
+            continue
         # Only report slash tokens whose first segment is a real folder: `and/or` is not a path.
         if "/" in rel and not (repo / first).exists() and "." not in rel.rsplit("/", 1)[-1]:
             continue
@@ -69,7 +75,9 @@ def check_file(repo, path, scripts, targets):
         problems.append((line_of(text, "`" + token), "path does not exist: %s" % token))
     if scripts[1]:
         for s in sorted(set(NPM_RUN.findall(code)) - scripts[0]):
-            problems.append((line_of(text, "run " + s), "no such package script: %s" % s))
+            if "/" in s or re.search(r"\.[cm]?[jt]sx?$", s):
+                continue  # bun and yarn also run files
+            problems.append((line_of(text, "run " + s) or line_of(text, s), "no such package script: %s" % s))
     if targets[1]:
         for t in sorted(set(MAKE.findall(code)) - targets[0]):
             problems.append((line_of(text, "make " + t), "no such make target: %s" % t))

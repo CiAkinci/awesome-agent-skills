@@ -1,5 +1,5 @@
 {
   "name": "open-agent-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "12 portable agent skills with tested, dependency-free scripts: debugging, test gaps, repo safety, release notes, CSV checks, i18n, contrast and more."
 }

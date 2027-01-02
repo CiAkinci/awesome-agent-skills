@@ -52,12 +52,21 @@ def check_svg(path):
     return errors, sorted(set(warnings))
 
 
+def locate(path, src):
+    """The file an image link points to. GitHub reads a leading slash from the top of the repo."""
+    src = re.sub(r"(?:%[0-9A-Fa-f]{2})+", lambda m: bytes.fromhex(m.group().replace("%", "")).decode("utf-8", "replace"), src.split("?")[0].split("#")[0])
+    if src.startswith("/"):
+        return next((p for p in path.resolve().parents if (p / ".git").exists()), path.parent) / src.lstrip("/")
+    return path.parent / src
+
+
 def check_markdown(path):
     errors, warnings = [], []
-    text = re.sub(r"```.*?```", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+    text = re.sub(r"```.*?```|<!--.*?-->", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+    text = re.sub(r"`[^`\n]+`", lambda m: re.sub(r"[\[\]()<>]", " ", m.group()), text)
     images = [(alt, src) for alt, src in MD_IMG.findall(text)]
     for tag, attrs in HTML_TAG.findall(text):
-        a = {k.lower(): v for k, v in re.findall(r"([\w-]+)\s*=\s*\"([^\"]*)\"", attrs)}
+        a = {k.lower(): x or y or z for k, x, y, z in re.findall(r"""([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", attrs)}
         src = a.get("src") or a.get("srcset", "").split(" ")[0]
         # alt="" is the correct way to mark a decorative image, so only a missing alt counts.
         images.append(("ok" if "alt" in a or tag.lower() == "source" else "", src))
@@ -66,7 +75,7 @@ def check_markdown(path):
             warnings.append("image without alt text: %s" % src)
         if re.match(r"[a-z]+:|//", src):
             continue
-        f = path.parent / src.split("?")[0].split("#")[0].lstrip("/")
+        f = locate(path, src)
         if not f.is_file():
             errors.append("image not found: %s" % src)
         elif f.stat().st_size > 5 * 1024 * 1024:

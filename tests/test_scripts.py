@@ -6,7 +6,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,7 +58,7 @@ class Promises(unittest.TestCase):
     def test_standard_library_only_and_no_network(self):
         network = {"socket", "ssl", "http", "urllib", "ftplib", "smtplib", "xmlrpc", "asyncio", "requests"}
         allowed = {"argparse", "ast", "collections", "csv", "datetime", "difflib", "html", "json", "math", "os", "pathlib",
-                   "re", "shlex", "subprocess", "sys", "time", "unicodedata", "xml"}
+                   "re", "shlex", "signal", "subprocess", "sys", "time", "unicodedata", "xml"}
         for s in SCRIPTS:
             for node in ast.walk(ast.parse(s.read_text(encoding="utf-8"))):
                 names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) else []
@@ -111,7 +113,8 @@ class SkillForge(Case):
     def test_scaffold_passes_its_own_lint(self):
         self.run_script(self.S, "--new", "my-skill", "--in", "s")
         self.assertIn("0 error(s), 0 warning(s)", self.run_script(self.S, "s"))
-        self.run_script(self.S, "--new", "my-skill", "--in", "s", code=1)
+        self.run_script(self.S, "--new", "my-skill", "--in", "s", code=2)
+        self.run_script(self.S, "--new", "Bad_Name", "--in", "s", code=2)
 
 
 class AgentsMd(Case):
@@ -132,6 +135,16 @@ class AgentsMd(Case):
         self.write("CLAUDE.md", "\n".join(lines[:15] + ["- changed"] * 5))
         self.assertIn("drift: AGENTS.md and CLAUDE.md", self.run_script(self.S, ".", code=1))
         self.write("CLAUDE.md", "@AGENTS.md\n")
+        self.run_script(self.S, ".")
+
+    def test_no_false_alarms(self):
+        self.write("package.json", '{"scripts": {"build": "x"}}')
+        self.write("Makefile", "build test: src\n\ttrue\n")
+        self.write("AGENTS.md", "`make test`, `npm run -s build`, `bun run src/x.ts`, `/etc/nginx/nginx.conf`, `dist/app.js`, `path/to/file.ts`\n")
+        self.run_script(self.S, ".")
+        self.write("AGENTS.md", "`make deploy`\n")
+        self.run_script(self.S, ".", code=1)
+        self.write("Makefile", "include more.mk\n")
         self.run_script(self.S, ".")
 
 
@@ -172,6 +185,15 @@ class RootCause(Case):
         self.assertIn("run 1", self.run_script(self.S, "-n", 9, "--until-fail", "--", *bad, code=1))
         self.run_script(self.S, "-n", 2, "--", "no-such-command-xyz", code=2)
 
+    @unittest.skipUnless(hasattr(os, "killpg"), "needs process groups")
+    def test_timeout_stops_child_processes(self):
+        self.write("hang.sh", "sh -c 'sleep 2; echo alive >> late' &\necho started\nwait\n")
+        out = self.run_script(self.S, "-n", 1, "--timeout", 0.5, "--", "sh", "hang.sh", code=1)
+        self.assertIn("started", out)
+        self.assertIn("timed out", out)
+        time.sleep(2)
+        self.assertFalse((self.dir / "late").exists())
+
 
 class TestTheDiff(Case):
     S = "test-the-diff/scripts/diff_coverage.py"
@@ -198,6 +220,15 @@ class TestTheDiff(Case):
         self.check(self.write("coverage.json", json.dumps({"files": {"src/pay.py": {"executed_lines": [1, 3], "missing_lines": [2, 4]}}})))
         self.check(self.write("cov.xml", '<coverage><class filename="pay.py"><line number="3" hits="1"/><line number="4" hits="0"/></class></coverage>'))
         self.check(self.write("cover.out", "mode: set\nexample.com/m/src/pay.py:3.1,3.9 1 1\nexample.com/m/src/pay.py:4.1,4.9 1 0\n"))
+
+    def test_no_false_comfort(self):
+        other = self.write("c.json", json.dumps({"files": {"src/other.py": {"executed_lines": [1], "missing_lines": []}}}))
+        self.write("src/unknown.py", "y = 1\n")
+        out = self.run_script(self.S, other, "--min", 80, code=1)
+        self.assertIn("(0%)", out)
+        self.assertIn("were not compared: src/unknown.py", out)
+        self.run_script(self.S, other, "--base", "no-such-branch", code=2)
+        self.run_script(self.S, self.write("bad.json", "{"), code=2)
 
 
 class SafeToPublish(Case):
@@ -236,6 +267,46 @@ class SafeToPublish(Case):
                 self.assertNotIn(secret, out)
                 self.assertNotIn(secret[:6], out)
         self.assertEqual(self.run_script(self.S, ".", "--history", code=1).count("db.py (commit"), 2)
+
+    def leak(self, name, text):
+        self.git("init", "-q")
+        self.write("LICENSE", "MIT")
+        self.write(name, text)
+        self.commit("x")
+        return self.run_script(self.S, ".", code=1)
+
+    def test_secret_key_names(self):
+        value = "wJalr9XUtnFEMI7K8MDENGbPxRfiCY" + "zK4q"
+        names = ("SECRET_KEY", "aws_secret_access_key", "secretAccessKey", "SECRET_KEY_BASE")
+        out = self.leak("s.py", "".join("%s = '%s'\n" % (n, value) for n in names))
+        self.assertIn("BLOCKERS (4)", out)
+        self.assertNotIn(value[:6], out)
+
+    def test_long_lines_and_samples_do_not_hide_a_key(self):
+        key, password = "AKIA" + "QWERTYUIOPASDFGH", "Tr4il-map!9xQ"
+        code = "var a=1;" * 700
+        self.assertIn("AWS access key", self.leak("a.js", "x = ['AKIAIOSFODNN7" + "EXAMPLE', '%s']\n" % key))
+        for gap in (0, 30, 380, 395, 400, 405, 410):
+            for text in ("password='%s';%sk='%s';%s" % (password, "b" * gap, key, code), "k='%s';%spassword='%s';%s" % (key, "b" * gap, password, code)):
+                out = self.leak("a.js", code + text + "\n")
+                self.assertIn("AWS access key", out)
+                for secret in (key[4:10], password[:6], password[-6:]):
+                    self.assertNotIn(secret, out)
+
+    def test_history_in_odd_repos(self):
+        self.git("init", "-q")
+        self.git("config", "diff.noprefix", "true")
+        self.write("LICENSE", "MIT")
+        self.write("id_rsa", "x")
+        self.commit("oops")
+        (self.dir / "id_rsa").unlink()
+        self.commit("clean")
+        self.assertIn("id_rsa (commit", self.run_script(self.S, ".", "--history", code=1))
+        self.git("clone", "-q", "--depth", "1", "file://%s" % self.dir, "copy")
+        self.assertIn("shallow clone", self.run_script(self.S, "copy", "--history"))
+
+    def test_not_a_repo_is_a_usage_error(self):
+        self.run_script(self.S, ".", code=2)
 
     def test_placeholders_are_ignored(self):
         self.git("init", "-q")
@@ -312,6 +383,12 @@ class CsvDetective(Case):
         r = json.loads(self.run_script(self.S, "e.csv", "--json"))
         self.assertEqual((r["delimiter"], r["columns"][0]["column"], r["columns"][1]["stats"]["max"]), (";", "ürün", 1234.5))
 
+    def test_delimiter_and_empty_file(self):
+        self.write("t.tsv", "a\tb\n1\t2\n")
+        self.assertIn("2 columns", self.run_script(self.S, "t.tsv", "--delimiter", "\\t"))
+        self.run_script(self.S, "t.tsv", "--delimiter", "ab", code=2)
+        self.run_script(self.S, self.write("e.csv", ""), code=2)
+
 
 class I18nSync(Case):
     S = "i18n-sync/scripts/i18n_check.py"
@@ -322,6 +399,14 @@ class I18nSync(Case):
         r = json.loads(self.run_script(self.S, "l", "--json", code=1))["locales"]["tr"]
         self.assertEqual({e["key"]: e["problem"] for e in r["errors"]}, {"hi": "lost name; unknown isim", "bye": "missing", "b": "HTML tags differ from the base text"})
         self.assertEqual([w["key"] for w in r["warnings"]], ["old"])
+
+    def test_plural_forms_of_other_languages(self):
+        self.write("l/en.json", json.dumps({"n_one": "One file", "n_other": "{{count}} files for {{who}}"}))
+        self.write("l/fr.json", json.dumps({"n_one": "{{count}} fichier", "n_other": "{{count}} fichiers pour {{who}}"}))
+        self.write("l/pl.json", json.dumps({"n_one": "Jeden plik", "n_few": "{{count}} pliki dla {{kto}}", "n_other": "{{count}} pliku dla {{who}}"}))
+        r = json.loads(self.run_script(self.S, "l", "--json", code=1))["locales"]
+        self.assertEqual(r["fr"]["errors"], [])
+        self.assertEqual(r["pl"]["errors"], [{"key": "n_few", "problem": "lost who; unknown kto"}])
 
     def test_folder_layout(self):
         for loc in ("en", "pt-BR"):
@@ -347,6 +432,15 @@ class AccessiblePalette(Case):
         self.assertIn("a.css:3 .card", out)
         self.assertIn("2 pair(s), 1 below", out)
 
+    def test_css_formats(self):
+        self.write("b.css", ".a { color: oklch(0.8 0 0); background: #fff }\n.b { color: rgb(0 0 0 / 50%); background: #fff }\n.c { color: inherit; background: #fff }\n")
+        out = self.run_script(self.S, "--css", "b.css", code=1)
+        self.assertIn("1 pair(s), 1 below", out)
+        self.assertIn("1 pair(s) could not be read", out)
+        self.assertIn("b.css:2 .b", out)
+        for color, same in (("oklch(0.628 0.2577 29.23)", "#ff0000"), ("oklch(100% 0 none)", "#ffffff")):
+            self.assertEqual(json.loads(self.run_script(self.S, color, "#000", "--json"))[0]["text"], same)
+
 
 class ReadmeVisuals(Case):
     def test_terminal_picture_is_safe(self):
@@ -357,6 +451,18 @@ class ReadmeVisuals(Case):
         self.assertIn("&lt;script&gt;", svg)
         self.assertIn("prefers-reduced-motion", svg)
         self.assertIn("1 file(s), 0 error(s)", self.run_script("readme-visuals/scripts/svg_check.py", "a.svg"))
+
+    def test_control_characters_do_not_break_the_picture(self):
+        code = r"print('a\x07 N\x08N \x1b[>4;2mok\x1b= \x1b[1mbold\x1b[0m \x1b[')"
+        self.run_script("readme-visuals/scripts/terminal_svg.py", "-o", "c.svg", "--prompt", "x", "--", sys.executable, "-c", code)
+        text = "".join(ET.parse(str(self.dir / "c.svg")).getroot().itertext())
+        self.assertIn("a N ok bold", re.sub(r" +", " ", text))
+
+    def test_links_that_github_accepts(self):
+        (self.dir / ".git").mkdir()
+        self.write("assets/my pic.png", "x")
+        self.write("docs/README.md", "![a](/assets/my%20pic.png)\n<img src='../assets/my%20pic.png' alt='a'>\n<!-- ![](gone.png) -->\n`![x](y.png)`\n")
+        self.assertIn("1 file(s), 0 error(s)", self.run_script("readme-visuals/scripts/svg_check.py", "docs"))
 
     def test_checker_catches_what_github_blocks(self):
         self.write("b.svg", '<svg xmlns="http://www.w3.org/2000/svg"><script/><foreignObject/><image href="https://x.test/a.png"/></svg>')

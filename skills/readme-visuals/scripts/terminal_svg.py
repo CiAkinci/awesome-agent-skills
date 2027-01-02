@@ -26,7 +26,9 @@ THEMES = {
     "light": {"bg": "#fbfaf5", "bar": "#e9e6da", "fg": "#26332b", "dim": "#637067", "hi": "#8a5a00", "ansi": ["#26332b", "#b3261e", "#1f6b35", "#8a5a00", "#1f55a8", "#7b3594", "#0f6b66", "#637067"]},
 }
 SGR = re.compile(r"\x1b\[([\d;]*)m")
-OTHER = re.compile(r"\x1b\[[\d;?]*[A-Za-ln-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Z0-9]")
+OTHER = re.compile(r"\x1b\[(?![\d;]*m)[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Z0-9]|\x1b(?!\[)[ -~]?|\x1b(?!\[[\d;]*m)")
+# XML cannot hold these at all, so one bell character would break the whole picture.
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1a\x1c-\x1f\x7f\ufffe\uffff]")
 
 
 def width(s):
@@ -117,7 +119,9 @@ def main():
         raw, prompt = sys.stdin.read(), args.prompt or ""
     else:
         ap.error("give a command after -- or pipe output in")
-    lines = [l.rsplit("\r", 1)[-1].expandtabs(4) for l in OTHER.sub("", raw).replace("\r\n", "\n").rstrip().split("\n")]
+    while re.search(r"[^\x08\n]\x08", raw):
+        raw = re.sub(r"[^\x08\n]\x08", "", raw)
+    lines = [l.rsplit("\r", 1)[-1].expandtabs(4) for l in CONTROL.sub("", OTHER.sub("", raw)).replace("\r\n", "\n").rstrip().split("\n")]
     if len(lines) > args.max_lines:
         hidden = len(lines) - args.max_lines
         lines = lines[:args.max_lines] + ["... %d more lines" % hidden]

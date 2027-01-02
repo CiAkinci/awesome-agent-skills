@@ -29,7 +29,7 @@ Script paths below are relative to this skill's folder.
    ```bash
    python3 scripts/diff_coverage.py coverage.json --base main
    ```
-   Use the branch the pull request will merge into as `--base`. New files must be known to git, so run `git add -N <file>` for untracked ones first.
+   Use the branch the pull request will merge into as `--base`. New files must be known to git. If the script lists some that are not, run `git add -N <file>` and repeat.
 
 3. **Sort the gaps by what happens if the line is wrong.**
    - *Must test*: money, permissions, data loss, parsing of outside input, error paths that hide failures, anything the change was meant to fix.

@@ -168,14 +168,17 @@ TODO: what to hand back to the user, with a short example.
 
 def scaffold(name, parent):
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or len(name) > 64:
-        sys.exit("error: name must be lowercase letters, digits and single hyphens, max 64 characters")
+        print("error: name must be lowercase letters, digits and single hyphens, max 64 characters", file=sys.stderr)
+        return 2
     target = Path(parent) / name
     if target.exists():
-        sys.exit("error: %s already exists" % target)
+        print("error: %s already exists" % target, file=sys.stderr)
+        return 2
     target.mkdir(parents=True)
     (target / "SKILL.md").write_text(
         SCAFFOLD.format(name=name, title=name.replace("-", " ").capitalize()), encoding="utf-8")
     print("created %s" % (target / "SKILL.md"))
+    return 0
 
 
 def main():

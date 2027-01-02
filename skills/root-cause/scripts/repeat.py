@@ -14,7 +14,9 @@ import argparse
 import collections
 import json
 import math
+import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -36,6 +38,24 @@ def runs_needed(rate, confidence=0.95):
     return math.ceil(math.log(1 - confidence) / math.log(1 - rate))
 
 
+def run_once(cmd, timeout):
+    """(exit code, output) of one run. After a timeout its child processes are stopped too, or they would pile up."""
+    group = hasattr(os, "killpg")
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=group)
+    try:
+        out, late = p.communicate(timeout=timeout)[0], False
+    except BaseException as e:
+        try:
+            os.killpg(p.pid, signal.SIGKILL) if group else p.kill()
+        except OSError:
+            pass  # it ended in the meantime
+        if not isinstance(e, subprocess.TimeoutExpired):
+            raise
+        p.wait()
+        out, late = e.stdout or b"", True
+    return ("timeout", out.decode("utf-8", "replace") + "\ntimed out") if late else (p.returncode, out.decode("utf-8", "replace"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-n", "--runs", type=int, default=20)
@@ -54,10 +74,7 @@ def main():
     for i in range(args.runs):
         start = time.time()
         try:
-            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=args.timeout)
-            code, out = r.returncode, r.stdout.decode("utf-8", "replace")
-        except subprocess.TimeoutExpired as e:
-            code, out = "timeout", (e.stdout or b"").decode("utf-8", "replace") + "\ntimed out"
+            code, out = run_once(cmd, args.timeout)
         except OSError as e:
             print("cannot run %s: %s" % (cmd[0], e), file=sys.stderr)
             return 2

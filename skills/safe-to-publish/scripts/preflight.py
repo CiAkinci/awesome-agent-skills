@@ -32,7 +32,7 @@ RULES = [
     ("npm token", r"\bnpm_[A-Za-z0-9]{36}\b"),
     ("private key", r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----"),
     ("password in URL", r"\b[a-z][a-z0-9+]*://[^\s:/@'\"<>{}$]+:([^\s:/@'\"<>{}$]{6,})@[\w.-]+"),
-    ("hardcoded secret", r"(?i)\b[\w-]*(?:api[_-]?key|secret|passwd|password|auth[_-]?token|access[_-]?token)\b['\"]?\s*[:=]\s*['\"]([^'\"\s]{12,})['\"]"),
+    ("hardcoded secret", r"(?i)\b[\w-]*(?:api[_-]?key|secret(?:[_-]?(?:access[_-]?)?key(?:[_-]?base)?)?|passwd|password|auth[_-]?token|access[_-]?token)\b['\"]?\s*[:=]\s*['\"]([^'\"\s]{12,})['\"]"),
 ]
 RULES = [(n, re.compile(p)) for n, p in RULES]
 PERSONAL = [("home path", re.compile(r"(?:/Users/|/home/|C:\\Users\\)(?!(?:runner|user|username|you|me|node|app|ubuntu|name)\b)[A-Za-z0-9._-]+")),
@@ -44,7 +44,8 @@ BAD_NAMES = re.compile(r"(?:^|/)(?:\.env(?:\.(?!example|sample|template|dist)[\w
 def git(repo, *args):
     r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off"] + list(args), capture_output=True)
     if r.returncode:
-        sys.exit("git %s failed: %s" % (args[0], r.stderr.decode("utf-8", "replace").strip()))
+        print("git %s failed: %s" % (args[0], r.stderr.decode("utf-8", "replace").strip()), file=sys.stderr)
+        sys.exit(2)
     return r.stdout.decode("utf-8", "replace")
 
 
@@ -66,20 +67,30 @@ def redact_line(line):
     return ("..." if start else "") + line[start:start + 100] + ("..." if len(line) > start + 100 else "")
 
 
+def around(line, start, end):
+    """A very long line, cut down to the hit. Half a secret at a cut would escape the masks, so it is dropped."""
+    if len(line) <= 5000:
+        return line
+    left, right = line[max(0, start - 400):start], line[end:end + 400]
+    if start > 400:
+        left = re.sub(r"^[^\s'\"]*['\"]?", "", left)
+    if end + 400 < len(line):
+        right = re.sub(r"['\"]?[^\s'\"]*$", "", right)
+    return left + line[start:end] + right
+
+
 def scan_line(line):
     """(rule, redacted secret, redacted line, secret) for the first secret in the line, or None."""
-    if len(line) > 5000:
-        line = line[:5000]
     for name, rx in RULES:
-        m = rx.search(line)
-        if not m:
-            continue
-        secret = m.group(m.lastindex or 0)
-        if PLACEHOLDER.search(secret) or (name in ("hardcoded secret", "OpenAI API key") and entropy(secret) < 3.2):
-            continue
-        if name == "private key":
-            return name, "private key block", "", secret
-        return name, redact(secret), redact_line(line), secret
+        # Overlapping pieces: a minified file must not hide a key, or stall a rule.
+        for at in range(0, max(1, len(line) - 300), 4700):
+            for m in rx.finditer(line, at, at + 5000):
+                secret = m.group(m.lastindex or 0)
+                if PLACEHOLDER.search(secret) or (name in ("hardcoded secret", "OpenAI API key") and entropy(secret) < 3.2):
+                    continue
+                if name == "private key":
+                    return name, "private key block", "", secret
+                return name, redact(secret), redact_line(around(line, *m.span())), secret
     return None
 
 
@@ -93,7 +104,7 @@ def scan_tree(repo):
             continue
         size = f.stat().st_size
         if size > 5 * 1024 * 1024:
-            warnings.append({"where": name, "what": "large file, %.1f MB" % (size / 1048576)})
+            warnings.append({"where": name, "what": "large file, %.1f MB, not scanned" % (size / 1048576)})
             continue
         data = f.read_bytes()
         if b"\0" in data[:8000]:
@@ -120,7 +131,7 @@ def scan_tree(repo):
 
 def scan_history(repo):
     found, commit, name, seen = [], "", "", set()
-    for line in git(repo, "log", "--all", "-p", "--unified=0", "--no-color", "--no-ext-diff", "--format=commit %h").splitlines():
+    for line in git(repo, "log", "--all", "-p", "--unified=0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/", "--format=commit %h").splitlines():
         if line.startswith("commit "):
             commit = line[7:]
         elif line.startswith("+++ b/"):
@@ -148,6 +159,8 @@ def main():
     repo = Path(git(repo, "rev-parse", "--show-toplevel").strip())
     blockers, warnings = scan_tree(repo)
     history = scan_history(repo) if args.history else []
+    if args.history and git(repo, "rev-parse", "--is-shallow-repository").strip() == "true":
+        warnings.append({"where": "(repo)", "what": "shallow clone: most of the history is not here. Run git fetch --unshallow and scan again"})
     has_commits = bool(git(repo, "rev-list", "--all", "-n", "1").strip())
     emails = sorted(set(git(repo, "log", "--all", "--format=%ae").split())) if has_commits else []
     public = [e for e in emails if not e.endswith("noreply.github.com")]

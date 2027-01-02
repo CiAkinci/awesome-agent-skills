@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "open-agent-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "12 portable agent skills with tested, dependency-free scripts: debugging, test gaps, repo safety, release notes, CSV checks, i18n, contrast and more.",
   "author": { "name": "Cihan AKINCI", "url": "https://github.com/CiAkinci" },
   "homepage": "https://github.com/CiAkinci/awesome-agent-skills",

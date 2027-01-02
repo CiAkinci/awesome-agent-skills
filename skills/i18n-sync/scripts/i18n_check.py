@@ -95,7 +95,9 @@ def load(root):
 def compare(base, other):
     errors, warnings = [], []
     base_plurals = {PLURAL.match(k).group(1) for k in base if PLURAL.match(k)}
-    for key, src in base.items():
+    # Polish has _few and _many, English does not: compare those with the English _other.
+    extra = {k: base[PLURAL.match(k).group(1) + "_other"] for k in other if k not in base and PLURAL.match(k) and PLURAL.match(k).group(1) + "_other" in base}
+    for key, src in list(base.items()) + sorted(extra.items()):
         if key not in other:
             p = PLURAL.match(key)
             # Languages differ in plural forms; only _other is needed everywhere.
@@ -107,6 +109,9 @@ def compare(base, other):
             errors.append((key, "empty"))
             continue
         a, b = variables(src), variables(text)
+        if PLURAL.match(key) and not key.endswith("_other"):
+            # "One file" and "{{count}} file" are both right: languages differ in when they show the number.
+            a.pop("count", None), b.pop("count", None)
         if a != b:
             lost, new = list((a - b).elements()), list((b - a).elements())
             errors.append((key, "; ".join(x for x in ["lost " + ", ".join(lost) if lost else "", "unknown " + ", ".join(new) if new else ""] if x)))

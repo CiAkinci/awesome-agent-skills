@@ -51,4 +51,4 @@ Do not change the repository's visibility yourself unless the user told you to.
 
 ## What the scan does not cover
 
-It looks for well-known key formats, assignments that look like secrets, and risky file names. It can miss unusual formats, encoded values, binary files and text inside images. A clean result means nothing obvious was found, not that nothing is there. For high-stakes repos, also run a dedicated scanner such as gitleaks.
+It looks for well-known key formats, assignments that look like secrets, and risky file names. It can miss unusual formats, encoded values, binary files and text inside images. It does not check secrets without quotes, which is how `.env.example` and YAML files hold them, or secrets in commit messages and merge commits. Ask the user to look at those. A clean result means nothing obvious was found, not that nothing is there. For high-stakes repos, also run a dedicated scanner such as gitleaks.

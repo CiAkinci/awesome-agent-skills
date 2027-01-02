@@ -147,6 +147,9 @@ def main():
     args = ap.parse_args()
     if not args.file.is_file():
         ap.error("no such file: %s" % args.file)
+    args.delimiter = {"\\t": "\t", "tab": "\t"}.get(args.delimiter, args.delimiter)
+    if args.delimiter is not None and len(args.delimiter) != 1:
+        ap.error("--delimiter must be one character, or \\t for a tab")
     csv.field_size_limit(10 ** 9)
     with open(args.file, "rb") as f:
         head = f.read(65536)
@@ -168,7 +171,8 @@ def main():
         reader = csv.reader(f, delimiter=delim)
         header = next(reader, None)
         if not header:
-            sys.exit("error: file is empty")
+            print("error: file is empty", file=sys.stderr)
+            return 2
         names = [h.strip() or "(column %d)" % (i + 1) for i, h in enumerate(header)]
         for n, c in collections.Counter(names).items():
             if c > 1:

@@ -22,10 +22,15 @@ CODE = re.compile(r"\.(py|[cm]?[jt]sx?|go|rs|rb|java|kt|swift|cc?|cpp|hpp?|cs|ph
 TEST = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|[._](test|spec)\.\w+$|(^|/)(test_|conftest)[^/]*\.py$|_test\.(go|py)$")
 
 
+def fail(message):
+    print("error: " + message, file=sys.stderr)
+    sys.exit(2)
+
+
 def git(*args):
     r = subprocess.run(["git", "-c", "core.quotepath=off"] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode:
-        sys.exit("git %s failed: %s" % (args[0], r.stderr.strip()))
+        fail("git %s failed: %s" % (args[0], r.stderr.strip()))
     return r.stdout
 
 
@@ -59,7 +64,7 @@ def load(path):
                 n, hits = l[3:].split(",")[:2]
                 cur[int(n)] = max(cur.get(int(n), 0), int(float(hits)))
     if not cov:
-        sys.exit("error: no coverage data found in %s" % path)
+        fail("no coverage data found in %s" % path)
     return cov
 
 
@@ -109,7 +114,11 @@ def main():
     args = ap.parse_args()
     if not args.report.is_file():
         ap.error("no such report: %s (run your tests with coverage first)" % args.report)
-    cov, root = load(args.report), Path(git("rev-parse", "--show-toplevel").strip())
+    try:
+        cov = load(args.report)
+    except (ValueError, TypeError, AttributeError, ET.ParseError) as e:
+        fail("cannot read %s: %s" % (args.report, e))
+    root = Path(git("rev-parse", "--show-toplevel").strip())
     rows, unmeasured, hit, total = [], [], 0, 0
     for name, lines in sorted(changed_lines(args.base).items()):
         key = match(name, cov)
@@ -124,9 +133,11 @@ def main():
             src = (root / name).read_text(encoding="utf-8", errors="replace").splitlines()
             rows.append({"file": name, "missed": len(missed), "ranges": [
                 {"from": a, "to": b, "code": [s for s in src[a - 1:b]][:6]} for a, b in ranges(missed)]})
-    pct = 100.0 * hit / total if total else 100.0
+    # Nothing measured is only fine when no code changed. If no test loads the changed files, that is 0%.
+    pct = 100.0 * hit / total if total else 0.0 if unmeasured else 100.0
+    unknown = [n for n in git("-C", str(root), "ls-files", "--others", "--exclude-standard").splitlines() if CODE.search(n) and not TEST.search(n)]
     if args.json:
-        print(json.dumps({"diff_coverage": round(pct, 1), "covered": hit, "measured": total, "missed": rows, "not_in_report": unmeasured}, indent=2))
+        print(json.dumps({"diff_coverage": round(pct, 1), "covered": hit, "measured": total, "missed": rows, "not_in_report": unmeasured, "untracked": unknown}, indent=2))
     else:
         print("diff coverage vs %s: %d of %d changed lines run by tests (%.0f%%)" % (args.base, hit, total, pct))
         for r in sorted(rows, key=lambda r: -r["missed"]):
@@ -138,6 +149,8 @@ def main():
                     print("         ... to line %d" % g["to"])
         if unmeasured:
             print("\nchanged, but no test loads these files: " + ", ".join(unmeasured))
+        if unknown:
+            print("\nnew files git does not know yet, so they were not compared: " + ", ".join(unknown[:10]) + "\nrun git add -N on them, then run this again")
     return 1 if pct < args.min else 0
 
 

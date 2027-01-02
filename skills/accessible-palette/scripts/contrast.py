@@ -20,6 +20,8 @@ from pathlib import Path
 NAMED = {"white": "#ffffff", "black": "#000000", "red": "#ff0000", "gray": "#808080", "grey": "#808080", "silver": "#c0c0c0",
          "blue": "#0000ff", "green": "#008000", "navy": "#000080", "orange": "#ffa500", "yellow": "#ffff00", "teal": "#008080"}
 
+NO_COLOR = {"inherit", "initial", "unset", "revert", "none", "transparent", "currentcolor"}
+
 
 def parse(value):
     v = value.strip().lower().replace("!important", "").strip()
@@ -37,6 +39,10 @@ def parse(value):
         h, s, l = float(m.group(1)) % 360, float(m.group(2)) / 100, float(m.group(3)) / 100
         f = lambda n: l - s * min(l, 1 - l) * max(-1, min((n + h / 30) % 12 - 3, 9 - (n + h / 30) % 12, 1))
         return f(0), f(8), f(4)
+    m = re.fullmatch(r"oklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+(?:([\d.]+)(?:deg)?|none)\s*\)", v)
+    if m:
+        lightness, chroma = float(m.group(1)) / (100 if m.group(2) else 1), float(m.group(3)) * (0.004 if m.group(4) else 1)
+        return from_oklch(min(1.0, lightness), chroma, math.radians(float(m.group(5) or 0)))
     return None
 
 
@@ -111,7 +117,7 @@ def css_pairs(path):
         fg, bg = decl.get("color"), decl.get("background-color") or decl.get("background")
         if fg and bg:
             a, b = value(fg), value(bg)
-            if a and b:
+            if (a or fg.strip().lower() not in NO_COLOR) and (b or bg.strip().lower() not in NO_COLOR):
                 at = m.start(1) + len(m.group(1)) - len(m.group(1).lstrip())
                 yield "%s:%d" % (path.name, text.count("\n", 0, at) + 1), " ".join(m.group(1).split()), a, b
 
@@ -130,7 +136,7 @@ def main():
     def color(c):
         rgb = parse(c)
         if rgb is None:
-            ap.error("cannot read colour %r (use hex, rgb() or hsl(), without transparency)" % c)
+            ap.error("cannot read colour %r (use hex, rgb(), hsl() or oklch(), without transparency)" % c)
         return rgb
 
     if args.matrix:
@@ -154,8 +160,8 @@ def main():
         pairs = [("", "text on background", color(args.colors[0]), color(args.colors[1]))]
     else:
         ap.error("give two colours, --css FILE, or --matrix COLOR ...")
-    rows = []
-    for where, label, fg, bg in pairs:
+    rows, unread = [], ["%s %s" % p[:2] for p in pairs if not (p[2] and p[3])]
+    for where, label, fg, bg in (p for p in pairs if p[2] and p[3]):
         r = ratio(fg, bg)
         rows.append({"where": where, "rule": label, "text": to_hex(fg), "background": to_hex(bg), "ratio": int(r * 100) / 100,
                      "pass": r >= args.target, "suggestion": None if r >= args.target else nearest(fg, bg, args.target),
@@ -170,6 +176,9 @@ def main():
             if not r["pass"]:
                 print("                 nearest fix: " + (" or ".join(fixes) or "none at this target; change both colours"))
         print("\n%d pair(s), %d below %g:1" % (len(rows), len(failed), args.target))
+    if unread:
+        print("%d pair(s) could not be read (transparency, gradients, other colour formats). Check by hand: %s" % (len(unread), "; ".join(unread[:5])),
+              file=sys.stderr if args.json else sys.stdout)
     return 1 if failed else 0
 
 
